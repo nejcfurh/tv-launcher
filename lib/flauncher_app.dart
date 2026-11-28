@@ -35,19 +35,6 @@ class FLauncherApp extends StatelessWidget
     BackIntent()
   ]);
 
-  static const MaterialColor _swatch = MaterialColor(0xFF011526, <int, Color>{
-    50: Color(0xFF36A0FA),
-    100: Color(0xFF067BDE),
-    200: Color(0xFF045CA7),
-    300: Color(0xFF033662),
-    400: Color(0xFF022544),
-    500: Color(0xFF011526),
-    600: Color(0xFF000508),
-    700: Color(0xFF000000),
-    800: Color(0xFF000000),
-    900: Color(0xFF000000),
-  });
-
   const FLauncherApp();
 
   @override
@@ -93,7 +80,6 @@ class FLauncherApp extends StatelessWidget
             primary: accentColor,
             secondary: accentColor,
             surface: const Color(0xFF1E1E1E),
-            background: const Color(0xFF121212),
           ),
           cardColor: const Color(0xFF1E1E1E), // Dark surface color
           canvasColor: const Color(0xFF121212),
@@ -118,18 +104,18 @@ class FLauncherApp extends StatelessWidget
           ),
           textSelectionTheme: TextSelectionThemeData(
             cursorColor: accentColor,
-            selectionColor: accentColor.withOpacity(0.4),
+            selectionColor: accentColor.withValues(alpha: 0.4),
             selectionHandleColor: accentColor,
           ),
           progressIndicatorTheme: ProgressIndicatorThemeData(color: accentColor),
           sliderTheme: SliderThemeData(
             activeTrackColor: accentColor,
             thumbColor: accentColor,
-            inactiveTrackColor: accentColor.withOpacity(0.3),
+            inactiveTrackColor: accentColor.withValues(alpha: 0.3),
           ),
           toggleButtonsTheme: ToggleButtonsThemeData(
             selectedColor: accentColor,
-            fillColor: accentColor.withOpacity(0.1),
+            fillColor: accentColor.withValues(alpha: 0.1),
           ),
           switchTheme: SwitchThemeData(
             thumbColor: WidgetStateProperty.resolveWith((states) {
@@ -137,7 +123,7 @@ class FLauncherApp extends StatelessWidget
               return null;
             }),
             trackColor: WidgetStateProperty.resolveWith((states) {
-              if (states.contains(WidgetState.selected)) return accentColor.withOpacity(0.5);
+              if (states.contains(WidgetState.selected)) return accentColor.withValues(alpha: 0.5);
               return null;
             }),
           ), tabBarTheme: TabBarThemeData(indicatorColor: accentColor),
@@ -148,7 +134,7 @@ class FLauncherApp extends StatelessWidget
           child: ExcludeSemantics(
             child: FLauncher(),
           ),
-          onPopInvoked: (didPop) {
+          onPopInvokedWithResult: (didPop, result) {
             LauncherState launcherState = context.read<LauncherState>();
             launcherState.handleBackNavigation(context);
           }

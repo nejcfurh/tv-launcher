@@ -17,8 +17,6 @@
  */
 
 import 'package:flauncher/l10n/app_localizations.dart';
-import 'package:flauncher/models/app.dart';
-import 'package:flauncher/models/category.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/application_info_panel.dart';
 import 'package:flutter/material.dart';
@@ -32,8 +30,8 @@ import '../mocks.mocks.dart';
 void main() {
   setUpAll(() async {
     final binding = TestWidgetsFlutterBinding.ensureInitialized();
-    binding.window.physicalSizeTestValue = const Size(1280, 720);
-    binding.window.devicePixelRatioTestValue = 1.0;
+    binding.platformDispatcher.views.first.physicalSize = const Size(1280, 720);
+    binding.platformDispatcher.views.first.devicePixelRatio = 1.0;
     binding.platformDispatcher.textScaleFactorTestValue = 0.8;
   });
 

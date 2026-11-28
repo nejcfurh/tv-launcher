@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/settings/applications_panel_page.dart';
@@ -15,8 +14,8 @@ import '../../mocks.mocks.dart';
 void main() {
   setUpAll(() async {
     final binding = TestWidgetsFlutterBinding.ensureInitialized();
-    binding.window.physicalSizeTestValue = const Size(1280, 720);
-    binding.window.devicePixelRatioTestValue = 1.0;
+    binding.platformDispatcher.views.first.physicalSize = const Size(1280, 720);
+    binding.platformDispatcher.views.first.devicePixelRatio = 1.0;
   });
 
   testWidgets("Left/Right arrow keys switch categories in ApplicationsPanelPage", (tester) async {
