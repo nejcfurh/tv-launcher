@@ -17,7 +17,7 @@ This project and everyone participating in it is governed by our [Code of Conduc
 ### Development Setup
 
 1. **Prerequisites**:
-   - [Flutter](https://docs.flutter.dev/get-started/install) (or [FVM](https://fvm.app/) using the version specified in `.fvmrc`)
+   - [FVM](https://fvm.app/) (`brew install fvm`), then `fvm install` in the project root to get the Flutter version pinned in `.fvmrc`
    - Android Studio / Android SDK configured for Android TV development
 
 2. **Clone the repository**:
@@ -28,15 +28,13 @@ This project and everyone participating in it is governed by our [Code of Conduc
 
 3. **Install dependencies**:
    ```bash
-   flutter pub get
-   # or with fvm:
    fvm flutter pub get
    ```
 
 4. **Run analysis and tests**:
    ```bash
-   flutter analyze
-   flutter test
+   fvm flutter analyze
+   fvm flutter test
    ```
 
 ---
@@ -111,7 +109,7 @@ feat(settings)!: redesign settings schema requiring database migration
    ```bash
    git checkout -b feat/my-new-feature
    ```
-2. **Make your changes** following the project's formatting and analysis rules (`flutter analyze`).
+2. **Make your changes** following the project's formatting and analysis rules (`fvm flutter analyze`).
 3. **Commit your changes** using Conventional Commits.
 4. **Push to your fork** and open a Pull Request.
 5. **Ensure your PR title** follows the Conventional Commits format (e.g. `feat(ui): add grid layout options`).
