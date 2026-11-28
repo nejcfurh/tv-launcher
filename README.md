@@ -74,15 +74,28 @@ store tiles.
 
 Requirements:
 
-- Flutter 3.41 (stable)
+- [FVM](https://fvm.app/), which installs the Flutter version pinned in `.fvmrc`
+  (3.41.9)
 - JDK 17 (Gradle 8.13 does not run on newer JDKs)
 - Android SDK with build-tools 36
 
+Install FVM, then install the pinned Flutter SDK from the project root:
+
 ```bash
-flutter config --jdk-dir /path/to/jdk-17
-flutter pub get
-flutter test
-flutter build apk --release --flavor github --split-per-abi
+brew install fvm
+```
+
+```bash
+fvm install
+```
+
+Then build:
+
+```bash
+fvm flutter config --jdk-dir /path/to/jdk-17
+fvm flutter pub get
+fvm flutter test
+fvm flutter build apk --release --flavor github --split-per-abi
 ```
 
 Most Google TV sets run a 32-bit userspace even on 64-bit chips. Check with
@@ -117,7 +130,7 @@ root and are passed at build time:
 ```
 
 ```bash
-flutter build apk --release --flavor github --split-per-abi --dart-define-from-file=dart_defines.local.json
+fvm flutter build apk --release --flavor github --split-per-abi --dart-define-from-file=dart_defines.local.json
 ```
 
 | Switch | Default | Effect |
