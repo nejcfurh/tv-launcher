@@ -577,7 +577,7 @@ class _WatchNextCardState extends State<_WatchNextCard> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha: 0.8),
                   fontSize: 10,
                 ),
               ),
@@ -597,8 +597,8 @@ class _WatchNextCardState extends State<_WatchNextCard> {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Colors.black.withOpacity(0.0),
-            Colors.black.withOpacity(_isHovered ? 0.7 : 0.55),
+            Colors.black.withValues(alpha: 0.0),
+            Colors.black.withValues(alpha: _isHovered ? 0.7 : 0.55),
           ],
         ),
       ),
@@ -623,7 +623,7 @@ class _WatchNextCardState extends State<_WatchNextCard> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: Colors.white.withOpacity(0.8),
+              color: Colors.white.withValues(alpha: 0.8),
               fontSize: 10,
             ),
           ),
@@ -635,7 +635,7 @@ class _WatchNextCardState extends State<_WatchNextCard> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha: 0.8),
                   fontSize: 10,
                 ),
               ),

@@ -17,7 +17,6 @@
  */
 
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flauncher/gradients.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
