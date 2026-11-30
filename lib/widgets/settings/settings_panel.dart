@@ -67,19 +67,10 @@ class _SettingsPanelState extends State<SettingsPanel> {
         backgroundColor: Colors.transparent,
         body: Stack(
           children: [
-            // Tap outside to close. A single gradient scrim adds depth next to
-            // the panel without a second full-screen colour layer.
+            // Tap outside to close. Home stays visible, evenly dimmed, beside the panel.
             GestureDetector(
               onTap: () => Navigator.of(context).pop(),
-              child: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [Color(0x8C000000), Color(0x1A000000)],
-                  ),
-                ),
-              ),
+              child: const ColoredBox(color: Color(0x73000000), child: SizedBox.expand()),
             ),
             // The side panel
             SidePanelDialog(

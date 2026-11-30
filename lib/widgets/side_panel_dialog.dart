@@ -1,18 +1,20 @@
+import 'dart:math' as math;
+
 import 'package:flauncher/actions.dart';
 import 'package:flutter/material.dart';
 
 import 'settings/settings_theme.dart';
 
-/// The sliding settings surface.
-///
-/// Dark glass material: a soft dark gradient with a faint accent glow in
-/// the top corner and a single specular hairline on the inner edge. Deliberately
-/// avoids [BackdropFilter] and elevation shadows, both of which force expensive
-/// offscreen layers on TV GPUs.
+/// The sliding settings surface: a full-height, near-black panel whose inner edge slants, as in
+/// [SettingsStyle]. Deliberately avoids [BackdropFilter] and elevation shadows, both of which
+/// force expensive offscreen layers on TV GPUs.
 class SidePanelDialog extends StatelessWidget {
   final Widget child;
   final double width;
   final bool isRightSide;
+
+  /// Angle of the inner edge from vertical.
+  static const double edgeSlantDegrees = 5;
 
   const SidePanelDialog({
     required this.child,
@@ -22,70 +24,71 @@ class SidePanelDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accentColor = Theme.of(context).colorScheme.primary;
-    final radius = BorderRadius.horizontal(
-      right: isRightSide ? Radius.zero : const Radius.circular(SettingsStyle.panelRadius),
-      left: isRightSide ? const Radius.circular(SettingsStyle.panelRadius) : Radius.zero,
-    );
+    final height = MediaQuery.sizeOf(context).height;
+    final slant = height * math.tan(edgeSlantDegrees * math.pi / 180);
+    final theme = Theme.of(context);
 
     return Align(
       alignment: isRightSide ? Alignment.centerRight : Alignment.centerLeft,
-      child: ClipRRect(
-        borderRadius: radius,
+      child: ClipPath(
+        clipper: _SlantedEdgeClipper(slant: slant, isRightSide: isRightSide),
+        // The wedge the slant takes is added to [width], so the content keeps its width.
         child: SizedBox(
-          width: width,
-          child: Stack(
-            children: [
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [SettingsStyle.panelTop, SettingsStyle.panelBottom],
+          width: width + slant,
+          height: height,
+          child: ColoredBox(
+            color: SettingsStyle.panelFill,
+            child: Material(
+              color: Colors.transparent,
+              child: Theme(
+                data: settingsPanelTheme(theme),
+                child: DefaultTextStyle.merge(
+                  style: const TextStyle(color: SettingsStyle.foreground),
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: 16 + (isRightSide ? slant : 0),
+                      right: 16 + (isRightSide ? 0 : slant),
+                      top: 16,
+                      bottom: 16,
+                    ),
+                    child: Actions(
+                      actions: {BackIntent: BackAction(context)},
+                      child: child,
                     ),
                   ),
                 ),
               ),
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        center: isRightSide ? const Alignment(1, -1.2) : const Alignment(-1, -1.2),
-                        radius: 1.4,
-                        colors: [
-                          accentColor.withValues(alpha: 0.20),
-                          accentColor.withValues(alpha: 0.04),
-                          Colors.transparent,
-                        ],
-                        stops: const [0.0, 0.45, 1.0],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 0,
-                bottom: 0,
-                left: isRightSide ? 0 : null,
-                right: isRightSide ? null : 0,
-                child: Container(width: 1, color: Colors.white.withValues(alpha: 0.08)),
-              ),
-              Material(
-                color: Colors.transparent,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Actions(
-                    actions: {BackIntent: BackAction(context)},
-                    child: child,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Full width at the top; the inner edge comes in by [slant] at the bottom.
+class _SlantedEdgeClipper extends CustomClipper<Path> {
+  final double slant;
+  final bool isRightSide;
+
+  const _SlantedEdgeClipper({required this.slant, required this.isRightSide});
+
+  @override
+  Path getClip(Size size) => isRightSide
+      ? (Path()
+          ..moveTo(0, 0)
+          ..lineTo(size.width, 0)
+          ..lineTo(size.width, size.height)
+          ..lineTo(slant, size.height)
+          ..close())
+      : (Path()
+          ..moveTo(0, 0)
+          ..lineTo(size.width, 0)
+          ..lineTo(size.width - slant, size.height)
+          ..lineTo(0, size.height)
+          ..close());
+
+  @override
+  bool shouldReclip(covariant _SlantedEdgeClipper oldClipper) =>
+      oldClipper.slant != slant || oldClipper.isRightSide != isRightSide;
 }

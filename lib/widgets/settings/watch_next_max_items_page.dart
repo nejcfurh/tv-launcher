@@ -69,7 +69,6 @@ class WatchNextMaxItemsPage extends StatelessWidget {
     final isSelected = service.watchNextMaxItems == value;
     return FocusableSettingsTile(
       autofocus: autofocus,
-      frameLeading: false,
       leading: Icon(
         isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
         color: isSelected ? Theme.of(context).colorScheme.secondary : Colors.grey,

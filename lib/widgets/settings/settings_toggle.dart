@@ -31,13 +31,14 @@ class SettingsSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     // The knob must stay readable whatever accent the user picked.
     final lightTrack = accentColor.computeLuminance() > 0.55;
-    final trackColor =
-        value ? accentColor : Colors.white.withValues(alpha: 0.16);
+    // White in a row, black on the focused row's white bar.
+    final foreground = SettingsForeground.of(context);
+    final trackColor = value ? accentColor : foreground.withValues(alpha: 0.16);
     final borderColor = value
         ? (lightTrack
             ? Colors.black.withValues(alpha: 0.18)
             : Colors.white.withValues(alpha: 0.18))
-        : Colors.white.withValues(alpha: 0.08);
+        : foreground.withValues(alpha: 0.08);
 
     return Semantics(
       toggled: value,
@@ -64,7 +65,7 @@ class SettingsSwitch extends StatelessWidget {
             decoration: BoxDecoration(
               color: value
                   ? (lightTrack ? _darkKnob : Colors.white)
-                  : Colors.white.withValues(alpha: 0.78),
+                  : foreground.withValues(alpha: 0.78),
               shape: BoxShape.circle,
             ),
           ),
