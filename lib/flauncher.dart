@@ -26,6 +26,7 @@ import 'package:flauncher/build_flags.dart';
 import 'package:flauncher/actions.dart';
 import 'package:flauncher/custom_traversal_policy.dart';
 import 'package:flauncher/flauncher_channel.dart';
+import 'package:flauncher/memory_budget.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
 import 'package:flauncher/providers/settings_service.dart';
@@ -809,7 +810,7 @@ class _FLauncherState extends State<FLauncher> with WidgetsBindingObserver {
     }
     if (wallpaperService.wallpaper != null) {
       return Image(
-        image: ResizeImage(wallpaperService.wallpaper!, height: (screenSize.height * dpr).round()),
+        image: ResizeImage(wallpaperService.wallpaper!, height: backdropPixelSize(screenSize, dpr).height.round()),
         key: ValueKey("background_${wallpaperService.wallpaperRevision}"),
         fit: BoxFit.cover,
         height: screenSize.height,
@@ -1091,7 +1092,7 @@ class _HeroBackdropBaker extends ChangeNotifier {
     double dpr, {
     required bool Function() isStale,
   }) async {
-    final pxSize = Size((size.width * dpr).roundToDouble(), (size.height * dpr).roundToDouble());
+    final pxSize = backdropPixelSize(size, dpr);
     final codec = await ui.instantiateImageCodecWithSize(
       await ui.ImmutableBuffer.fromUint8List(bytes),
       getTargetSize: (w, h) {
