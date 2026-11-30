@@ -28,11 +28,8 @@ const kHomeIdleTimeout = Duration(minutes: 3);
 const kHomeIdleDimDuration = Duration(milliseconds: 1500);
 const kHomeIdleWakeDuration = Duration(milliseconds: 300);
 
-/// Opacity of the black layer over the backdrop while dimmed.
-const kHomeIdleBackdropDim = 0.5;
-
-/// Dims Home after [timeout] without a key press: [builder] gets `dimmed` and fades the UI out and
-/// darkens the backdrop. The first key press only wakes it: focus waits on a hidden node while
+/// Dims Home after [timeout] without a key press: [builder] gets `dimmed` and fades the UI out,
+/// leaving the backdrop. The first key press only wakes it: focus waits on a hidden node while
 /// dimmed, so the press (and its key up and repeats) never reaches a tile, and focus returns to
 /// where it was once the key is released. Nothing animates while dimmed.
 class HomeIdleDimmer extends StatefulWidget {

@@ -717,7 +717,7 @@ void main() {
     expect(find.byKey(Key("background")), findsOneWidget);
   });
 
-  testWidgets("Wallpaper gets the top and bottom scrims", (tester) async {
+  testWidgets("Wallpaper is darkened across the whole screen", (tester) async {
     final appsService = mkAppService();
     when(appsService.categoriesWithApps).thenReturn([]);
 
@@ -727,23 +727,23 @@ void main() {
     expect(tester.getSize(find.byKey(const Key("wallpaper_scrim"))), tester.view.physicalSize / tester.view.devicePixelRatio);
   });
 
-  testWidgets("Home dims its UI and darkens the backdrop after three minutes without a key", (tester) async {
+  testWidgets("Home hides its UI and the dock's bottom scrim after three minutes without a key", (tester) async {
     final appsService = mkAppService();
     when(appsService.categoriesWithApps).thenReturn([]);
 
     await _pumpWidgetWith(tester, appsService);
     double opacity(String key) => tester.widget<AnimatedOpacity>(find.byKey(Key(key))).opacity;
     expect(opacity("home_idle_foreground"), 1);
-    expect(opacity("home_idle_backdrop_dim"), 0);
+    expect(opacity("home_bottom_scrim"), 1);
 
     await tester.pump(kHomeIdleTimeout + const Duration(milliseconds: 100));
     expect(opacity("home_idle_foreground"), 0);
-    expect(opacity("home_idle_backdrop_dim"), kHomeIdleBackdropDim);
+    expect(opacity("home_bottom_scrim"), 0);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pump();
     expect(opacity("home_idle_foreground"), 1);
-    expect(opacity("home_idle_backdrop_dim"), 0);
+    expect(opacity("home_bottom_scrim"), 1);
   });
 
   testWidgets("Default build credits the Unsplash photographer", (tester) async {
