@@ -1304,7 +1304,7 @@ AppsService mkAppService() {
     0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49,
     0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82
   ])));
-  when(appsService.getAppBanner(any)).thenAnswer((_) => Future.value(null));
+  when(appsService.getAppBanner(any)).thenAnswer((_) => Future.value(Uint8List(0)));
   when(appsService.hasCustomBanner(any)).thenAnswer((_) => Future.value(false));
   when(appsService.isAppInFavorites(any)).thenReturn(false);
   return appsService;
