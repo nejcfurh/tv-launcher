@@ -149,7 +149,6 @@ class FocusBorderThicknessPage extends StatelessWidget {
     final isSelected = (currentValue - value).abs() < 0.05;
     return FocusableSettingsTile(
       autofocus: autofocus,
-      frameLeading: false,
       leading: Icon(
         isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
         color: isSelected ? Theme.of(context).colorScheme.secondary : Colors.grey,

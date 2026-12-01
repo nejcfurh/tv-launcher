@@ -91,7 +91,6 @@ class _DateTimeFormatPageState extends State<DateTimeFormatPage> {
                     final isSelected = service.dateFormat == entry.value.$1;
                     return FocusableSettingsTile(
                       autofocus: entry.key == 0,
-                      frameLeading: false,
                       leading: Icon(
                         isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
                         color: isSelected ? Theme.of(context).colorScheme.secondary : Colors.grey,
@@ -120,7 +119,6 @@ class _DateTimeFormatPageState extends State<DateTimeFormatPage> {
                   ...timeFormatPresets.map((preset) {
                     final isSelected = service.timeFormat == preset.$1;
                     return FocusableSettingsTile(
-                      frameLeading: false,
                       leading: Icon(
                         isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
                         color: isSelected ? Theme.of(context).colorScheme.secondary : Colors.grey,

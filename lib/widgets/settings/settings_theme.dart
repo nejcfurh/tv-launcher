@@ -1,60 +1,131 @@
+import 'dart:math' as math;
+
+import 'package:flauncher/widgets/dock_band.dart' show kBandSlantDegrees;
 import 'package:flutter/material.dart';
 
-/// Shared visual language for the settings side panel.
+/// Shared visual language for the settings side panel, taken from Home: a near-black panel whose
+/// inner edge slants like the dock tiles, flat rows, and a slanted white bar with black text on
+/// the focused row (the white of the Watch button).
 ///
-/// Features dark glass rows, a soft specular
-/// hairline, a restrained lift on focus and generous breathing room.
-///
-/// Everything here is deliberately cheap to paint. There is no
-/// [BackdropFilter], no [BoxShadow] and no animated layout property: focus
-/// feedback is a single [CustomPaint] plus a composited scale transform, so a
-/// focus change repaints one small row instead of the whole panel.
+/// Everything here is deliberately cheap to paint. There is no [BackdropFilter], no [BoxShadow]
+/// and no animated layout property: focus feedback is a single [CustomPaint], so a focus change
+/// repaints one small row instead of the whole panel.
 abstract final class SettingsStyle {
-  /// Focus lift/highlight animation. Snappy (90ms) for responsive TV D-pad navigation.
+  /// Focus highlight animation. Snappy (90ms) for responsive TV D-pad navigation.
   static const Duration focusDuration = Duration(milliseconds: 90);
 
-  /// Row card geometry.
-  static const double cardRadius = 16;
-  static const EdgeInsets cardMargin = EdgeInsets.symmetric(
-    horizontal: 8,
-    vertical: 3,
-  );
-  static const EdgeInsets cardPadding = EdgeInsets.symmetric(
-    horizontal: 14,
-    vertical: 11,
-  );
+  /// Row geometry.
+  static const EdgeInsets cardMargin = EdgeInsets.symmetric(horizontal: 8, vertical: 2);
+  static const EdgeInsets cardPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 12);
 
   /// Page header geometry.
   static const EdgeInsets headerPadding = EdgeInsets.fromLTRB(8, 6, 8, 8);
 
-  /// Leading icon chip geometry.
-  static const double iconChipSize = 34;
-  static const double iconChipRadius = 10;
   static const double iconSize = 20;
 
-  /// Scale applied to the focused row (1.0 means no lift).
-  static const double focusScale = 1.018;
-
   static const double panelWidth = 380;
-  static const double panelRadius = 32;
+  static const Color panelFill = Color(0xF00C0C0E);
 
-  static const Color panelTop = Color(0xFF2A2A2F);
-  static const Color panelBottom = Color(0xFF161618);
+  /// The panel edge and the focus bar lean like the dock tiles.
+  static const double slantDegrees = kBandSlantDegrees;
 
+  /// Horizontal run of the slant over [height].
+  static double slantFor(double height) => height * math.tan(slantDegrees * math.pi / 180);
+
+  /// Fills of the rows that draw their own surface (sections list, brightness).
   static const Color rowRestFill = Color(0x0AFFFFFF); // white @ 4%
   static const Color rowFocusFill = Color(0x1CFFFFFF); // white @ 11%
 
+  /// Text and icons on a row, and on the focused row's white bar.
+  static const Color foreground = Colors.white;
+  static const Color focusedForeground = Color(0xFF111111);
+
   static Duration focusDurationFor(BuildContext context) {
-    final reduceMotion =
-        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     return reduceMotion ? Duration.zero : focusDuration;
   }
 }
 
-/// Title block used at the top of every settings page.
+/// The colour for text and icons at this point of a settings row: black on the focused row's
+/// white bar, white elsewhere.
+class SettingsForeground extends InheritedWidget {
+  final Color color;
+
+  const SettingsForeground({super.key, required this.color, required super.child});
+
+  static Color of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SettingsForeground>()?.color ?? SettingsStyle.foreground;
+
+  @override
+  bool updateShouldNotify(SettingsForeground oldWidget) => oldWidget.color != color;
+}
+
+/// [theme] with the colour taken out of every text style, so text in the settings panel follows
+/// [DefaultTextStyle] and turns black on the focused row with no change to the pages.
 ///
-/// It replaces the former `Text(title)` + `Divider()` pair with a large,
-/// left-aligned title and a specular hairline that fades out to the right.
+/// [Theme.of] merges the text theme into the typography's geometry, whose styles do not inherit;
+/// the merge would turn `inherit` off again and leave the text with no colour at all. The
+/// geometry is swapped for one that inherits.
+ThemeData settingsPanelTheme(ThemeData theme) {
+  TextStyle? colourless(TextStyle? s) => s == null
+      ? null
+      : TextStyle(
+          fontFamily: s.fontFamily,
+          fontSize: s.fontSize,
+          fontWeight: s.fontWeight,
+          fontStyle: s.fontStyle,
+          letterSpacing: s.letterSpacing,
+          wordSpacing: s.wordSpacing,
+          textBaseline: s.textBaseline,
+          height: s.height,
+          leadingDistribution: s.leadingDistribution,
+        );
+  TextTheme inheriting(TextTheme g) => TextTheme(
+        displayLarge: g.displayLarge?.copyWith(inherit: true),
+        displayMedium: g.displayMedium?.copyWith(inherit: true),
+        displaySmall: g.displaySmall?.copyWith(inherit: true),
+        headlineLarge: g.headlineLarge?.copyWith(inherit: true),
+        headlineMedium: g.headlineMedium?.copyWith(inherit: true),
+        headlineSmall: g.headlineSmall?.copyWith(inherit: true),
+        titleLarge: g.titleLarge?.copyWith(inherit: true),
+        titleMedium: g.titleMedium?.copyWith(inherit: true),
+        titleSmall: g.titleSmall?.copyWith(inherit: true),
+        bodyLarge: g.bodyLarge?.copyWith(inherit: true),
+        bodyMedium: g.bodyMedium?.copyWith(inherit: true),
+        bodySmall: g.bodySmall?.copyWith(inherit: true),
+        labelLarge: g.labelLarge?.copyWith(inherit: true),
+        labelMedium: g.labelMedium?.copyWith(inherit: true),
+        labelSmall: g.labelSmall?.copyWith(inherit: true),
+      );
+  final t = theme.textTheme;
+  final typography = theme.typography;
+  return theme.copyWith(
+    typography: typography.copyWith(
+      englishLike: inheriting(typography.englishLike),
+      dense: inheriting(typography.dense),
+      tall: inheriting(typography.tall),
+    ),
+    textTheme: TextTheme(
+      displayLarge: colourless(t.displayLarge),
+      displayMedium: colourless(t.displayMedium),
+      displaySmall: colourless(t.displaySmall),
+      headlineLarge: colourless(t.headlineLarge),
+      headlineMedium: colourless(t.headlineMedium),
+      headlineSmall: colourless(t.headlineSmall),
+      titleLarge: colourless(t.titleLarge),
+      titleMedium: colourless(t.titleMedium),
+      titleSmall: colourless(t.titleSmall),
+      bodyLarge: colourless(t.bodyLarge),
+      bodyMedium: colourless(t.bodyMedium),
+      bodySmall: colourless(t.bodySmall),
+      labelLarge: colourless(t.labelLarge),
+      labelMedium: colourless(t.labelMedium),
+      labelSmall: colourless(t.labelSmall),
+    ),
+  );
+}
+
+/// Title block used at the top of every settings page: a bold, left-aligned title over a rule.
 class SettingsPageHeader extends StatelessWidget {
   final String title;
 
@@ -71,19 +142,15 @@ class SettingsPageHeader extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 6, top: 8),
+            padding: const EdgeInsets.only(left: 8, top: 8),
             child: Text(
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.1,
-                height: 1.15,
-              ),
+              style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700, height: 1.15),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           const SettingsHairline(),
         ],
       ),
@@ -91,26 +158,15 @@ class SettingsPageHeader extends StatelessWidget {
   }
 }
 
-/// A one pixel divider that dissolves towards the trailing edge.
+/// A one pixel rule.
 class SettingsHairline extends StatelessWidget {
   final double opacity;
 
   const SettingsHairline({super.key, this.opacity = 1});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 1,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.white.withValues(alpha: 0.12 * opacity),
-            Colors.white.withValues(alpha: 0.02 * opacity),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      Container(height: 1, color: Colors.white.withValues(alpha: 0.12 * opacity));
 }
 
 /// Separator between logical groups of rows inside a settings page.
@@ -119,23 +175,18 @@ class SettingsSectionDivider extends StatelessWidget {
 
   const SettingsSectionDivider({
     super.key,
-    this.margin = const EdgeInsets.fromLTRB(14, 10, 14, 10),
+    this.margin = const EdgeInsets.fromLTRB(16, 10, 40, 10),
   });
 
   @override
-  Widget build(BuildContext context) =>
-      Padding(padding: margin, child: const SettingsHairline());
+  Widget build(BuildContext context) => Padding(padding: margin, child: const SettingsHairline());
 }
 
-/// A focusable glass surface with interactive focus feedback.
+/// A focusable settings row. On focus a slanted white bar fades in behind it and its text and
+/// icons turn black ([SettingsForeground], [DefaultTextStyle], [IconTheme]).
 ///
-/// Focus and hover both drive a single 0..1 animation that:
-/// - lifts the card with a composited scale transform,
-/// - brightens the glass fill,
-/// - paints a specular gradient hairline.
-///
-/// The [builder] is rebuilt only when the highlight state changes, never on
-/// animation ticks, which keeps focus navigation at a stable frame rate.
+/// The [builder] is rebuilt only when the highlight state changes, never on animation ticks,
+/// which keeps focus navigation at a stable frame rate.
 class SettingsFocusCard extends StatefulWidget {
   final Widget Function(BuildContext context, bool highlighted) builder;
   final VoidCallback? onPressed;
@@ -143,7 +194,6 @@ class SettingsFocusCard extends StatefulWidget {
   final bool autofocus;
   final EdgeInsetsGeometry margin;
   final EdgeInsetsGeometry padding;
-  final double radius;
 
   const SettingsFocusCard({
     super.key,
@@ -153,15 +203,13 @@ class SettingsFocusCard extends StatefulWidget {
     this.autofocus = false,
     this.margin = SettingsStyle.cardMargin,
     this.padding = SettingsStyle.cardPadding,
-    this.radius = SettingsStyle.cardRadius,
   });
 
   @override
   State<SettingsFocusCard> createState() => _SettingsFocusCardState();
 }
 
-class _SettingsFocusCardState extends State<SettingsFocusCard>
-    with SingleTickerProviderStateMixin {
+class _SettingsFocusCardState extends State<SettingsFocusCard> with SingleTickerProviderStateMixin {
   late final AnimationController _highlight = AnimationController(
     vsync: this,
     duration: SettingsStyle.focusDuration,
@@ -190,20 +238,25 @@ class _SettingsFocusCardState extends State<SettingsFocusCard>
     if (_duration == Duration.zero) {
       _highlight.value = target;
     } else {
-      _highlight.animateTo(
-        target,
-        duration: _duration,
-        curve: Curves.easeOutCubic,
-      );
+      _highlight.animateTo(target, duration: _duration, curve: Curves.easeOutCubic);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final accentColor = Theme.of(context).colorScheme.primary;
+    final foreground = _highlighted ? SettingsStyle.focusedForeground : SettingsStyle.foreground;
     final content = Padding(
       padding: widget.padding,
-      child: widget.builder(context, _highlighted),
+      child: SettingsForeground(
+        color: foreground,
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: foreground),
+          child: IconTheme.merge(
+            data: IconThemeData(color: foreground, size: SettingsStyle.iconSize),
+            child: Builder(builder: (context) => widget.builder(context, _highlighted)),
+          ),
+        ),
+      ),
     );
 
     return Padding(
@@ -211,17 +264,11 @@ class _SettingsFocusCardState extends State<SettingsFocusCard>
       child: RepaintBoundary(
         child: Actions(
           actions: <Type, Action<Intent>>{
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (_) => widget.onPressed?.call(),
-            ),
-            ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
-              onInvoke: (_) => widget.onPressed?.call(),
-            ),
+            ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onPressed?.call()),
+            ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: (_) => widget.onPressed?.call()),
           },
           child: MouseRegion(
-            cursor: widget.onPressed == null
-                ? MouseCursor.defer
-                : SystemMouseCursors.click,
+            cursor: widget.onPressed == null ? MouseCursor.defer : SystemMouseCursors.click,
             onEnter: (_) {
               if (!_hovered) {
                 setState(() => _hovered = true);
@@ -246,21 +293,9 @@ class _SettingsFocusCardState extends State<SettingsFocusCard>
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onPressed,
-                child: AnimatedBuilder(
-                  animation: _highlight,
+                child: CustomPaint(
+                  painter: SettingsFocusBarPainter(progress: _highlight),
                   child: content,
-                  builder: (context, child) => Transform.scale(
-                    scale:
-                        1 + (SettingsStyle.focusScale - 1) * _highlight.value,
-                    child: CustomPaint(
-                      painter: SettingsSurfacePainter(
-                        progress: _highlight.value,
-                        accentColor: accentColor,
-                        radius: widget.radius,
-                      ),
-                      child: child,
-                    ),
-                  ),
                 ),
               ),
             ),
@@ -271,84 +306,26 @@ class _SettingsFocusCardState extends State<SettingsFocusCard>
   }
 }
 
-/// Paints the glass fill and specular hairline of a settings row.
-class SettingsSurfacePainter extends CustomPainter {
-  final double progress;
-  final Color accentColor;
-  final double radius;
+/// The slanted white bar behind a focused settings row, faded in by [progress].
+class SettingsFocusBarPainter extends CustomPainter {
+  final Animation<double> progress;
 
-  const SettingsSurfacePainter({
-    required this.progress,
-    required this.accentColor,
-    this.radius = SettingsStyle.cardRadius,
-  });
+  SettingsFocusBarPainter({required this.progress}) : super(repaint: progress);
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
-    final t = progress.clamp(0.0, 1.0);
-
-    // Glass fill: slightly brighter when highlighted.
-    canvas.drawRRect(
-      rrect,
-      Paint()
-        ..color = Color.lerp(
-          SettingsStyle.rowRestFill,
-          SettingsStyle.rowFocusFill,
-          t,
-        )!,
-    );
-
-    // Accent wash, so focus picks up the user's accent color.
-    if (t > 0.001) {
-      canvas.drawRRect(
-        rrect,
-        Paint()..color = accentColor.withValues(alpha: 0.12 * t),
-      );
-    }
-
-    // Specular hairline: neutral at rest, white -> accent -> white on focus.
-    final borderRect = rect.deflate(0.5);
-    final borderRRect = RRect.fromRectAndRadius(
-      borderRect,
-      Radius.circular((radius - 0.5).clamp(0.0, double.infinity)),
-    );
-    final white = Colors.white;
-    final borderPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        stops: const [0.0, 0.45, 1.0],
-        colors: [
-          Color.lerp(
-            white.withValues(alpha: 0.07),
-            white.withValues(alpha: 0.62),
-            t,
-          )!,
-          Color.lerp(
-            white.withValues(alpha: 0.04),
-            accentColor.withValues(alpha: 0.55),
-            t,
-          )!,
-          Color.lerp(
-            white.withValues(alpha: 0.07),
-            white.withValues(alpha: 0.26),
-            t,
-          )!,
-        ],
-      ).createShader(borderRect);
-
-    canvas.drawRRect(borderRRect, borderPaint);
+    final t = progress.value.clamp(0.0, 1.0);
+    if (size.isEmpty || t <= 0.001) return;
+    final slant = SettingsStyle.slantFor(size.height);
+    final bar = Path()
+      ..moveTo(slant, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width - slant, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(bar, Paint()..color = Colors.white.withValues(alpha: t));
   }
 
   @override
-  bool shouldRepaint(covariant SettingsSurfacePainter oldDelegate) =>
-      oldDelegate.progress != progress ||
-      oldDelegate.accentColor != accentColor ||
-      oldDelegate.radius != radius;
+  bool shouldRepaint(covariant SettingsFocusBarPainter oldDelegate) => oldDelegate.progress != progress;
 }

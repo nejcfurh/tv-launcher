@@ -146,35 +146,38 @@ class _StyleRadioTile extends StatelessWidget {
           );
         }
       },
-      builder: (context, highlighted) => Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                    color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.82),
+      builder: (context, highlighted) {
+        final foreground = SettingsForeground.of(context);
+        return Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                      color: isSelected ? foreground : foreground.withValues(alpha: 0.82),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.55)),
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: textTheme.bodySmall?.copyWith(color: foreground.withValues(alpha: 0.55)),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Icon(
-            isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
-            size: 22,
-            color: isSelected ? primaryColor : Colors.white.withValues(alpha: 0.3),
-          ),
-        ],
-      ),
+            const SizedBox(width: 12),
+            Icon(
+              isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
+              size: 22,
+              color: isSelected ? primaryColor : foreground.withValues(alpha: 0.3),
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -26,6 +26,7 @@ import 'package:flauncher/build_flags.dart';
 import 'package:flauncher/actions.dart';
 import 'package:flauncher/custom_traversal_policy.dart';
 import 'package:flauncher/flauncher_channel.dart';
+import 'package:flauncher/memory_budget.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
 import 'package:flauncher/providers/settings_service.dart';
@@ -252,11 +253,11 @@ class _FLauncherState extends State<FLauncher> with WidgetsBindingObserver {
             Positioned.fill(
               child: IgnorePointer(
                 child: AnimatedOpacity(
-                  key: const Key('home_idle_backdrop_dim'),
-                  opacity: dimmed ? kHomeIdleBackdropDim : 0,
+                  key: const Key('home_bottom_scrim'),
+                  opacity: dimmed ? 0 : 1,
                   duration: dimmed ? kHomeIdleDimDuration : kHomeIdleWakeDuration,
                   curve: Curves.easeInOut,
-                  child: const ColoredBox(color: Colors.black),
+                  child: const RepaintBoundary(child: CustomPaint(painter: CinematicScrimPainter(dim: false))),
                 ),
               ),
             ),
@@ -777,7 +778,7 @@ class _FLauncherState extends State<FLauncher> with WidgetsBindingObserver {
     return true;
   }
 
-  /// The wallpaper with the same top and bottom scrims as the hero backdrop, crossfading as one.
+  /// The wallpaper darkened like the hero backdrop, crossfading as one.
   Widget _scrimmedWallpaper(Widget wallpaper) => Stack(
     key: ValueKey(('scrimmed_wallpaper', wallpaper.key)),
     children: [
@@ -786,7 +787,7 @@ class _FLauncherState extends State<FLauncher> with WidgetsBindingObserver {
         child: IgnorePointer(
           child: CustomPaint(
             key: Key("wallpaper_scrim"),
-            painter: CinematicScrimPainter(leftScrim: false),
+            painter: CinematicScrimPainter(bottom: false),
           ),
         ),
       ),
@@ -809,7 +810,7 @@ class _FLauncherState extends State<FLauncher> with WidgetsBindingObserver {
     }
     if (wallpaperService.wallpaper != null) {
       return Image(
-        image: ResizeImage(wallpaperService.wallpaper!, height: (screenSize.height * dpr).round()),
+        image: ResizeImage(wallpaperService.wallpaper!, height: backdropPixelSize(screenSize, dpr).height.round()),
         key: ValueKey("background_${wallpaperService.wallpaperRevision}"),
         fit: BoxFit.cover,
         height: screenSize.height,
@@ -1091,7 +1092,7 @@ class _HeroBackdropBaker extends ChangeNotifier {
     double dpr, {
     required bool Function() isStale,
   }) async {
-    final pxSize = Size((size.width * dpr).roundToDouble(), (size.height * dpr).roundToDouble());
+    final pxSize = backdropPixelSize(size, dpr);
     final codec = await ui.instantiateImageCodecWithSize(
       await ui.ImmutableBuffer.fromUint8List(bytes),
       getTargetSize: (w, h) {
@@ -1117,7 +1118,7 @@ class _HeroBackdropBaker extends ChangeNotifier {
       fit: BoxFit.cover,
       alignment: Alignment.topCenter,
     );
-    const CinematicScrimPainter(dim: true).paint(heroCanvas, pxSize);
+    const CinematicScrimPainter(bottom: false).paint(heroCanvas, pxSize);
     final heroPicture = heroRecorder.endRecording();
     final heroImage = heroPicture.toImageSync(pxSize.width.toInt(), pxSize.height.toInt());
     heroPicture.dispose();
@@ -1148,7 +1149,7 @@ class _HeroBackdropBaker extends ChangeNotifier {
       filterQuality: FilterQuality.low,
     );
     // Blur the scrimmed hero (what is actually on screen), otherwise the blur looks much brighter.
-    const CinematicScrimPainter(dim: true).paint(gridCanvas, blurRect.size);
+    const CinematicScrimPainter().paint(gridCanvas, blurRect.size);
     gridCanvas.restore();
     final gridPicture = gridRecorder.endRecording();
     final gridImage = gridPicture.toImageSync(pxWidth, pxHeight);
@@ -1179,73 +1180,45 @@ class _HeroBackdropBaker extends ChangeNotifier {
   }
 }
 
-/// Scrims over the home background. The left one only goes behind the hero text; top and bottom
-/// keep the top bar and the dock readable on any picture, and a soft dark patch sits behind the
-/// date and time. [dim] darkens a Watch Next picture as a whole: bright, flat areas show the
-/// panel's dimming zones, and the logo many services bake into the lower third competes with the
-/// hero text.
+/// How much the whole home background is darkened, on Home and while it is dimmed.
+const double kBackdropDim = 0.6;
+
+/// Darkening over the home background, hero poster or wallpaper alike. [dim] darkens the whole
+/// picture evenly, so the hero text, the top bar and the clock read on any picture without a patch
+/// of their own. [bottom] adds a gradient that keeps the dock readable and makes a logo baked
+/// into the lower third of a poster recede; it is painted live, so it can fade out with the dock
+/// when Home dims.
 @visibleForTesting
 class CinematicScrimPainter extends CustomPainter {
-  final bool leftScrim;
   final bool dim;
+  final bool bottom;
 
-  const CinematicScrimPainter({this.leftScrim = true, this.dim = false});
+  const CinematicScrimPainter({this.dim = true, this.bottom = true});
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     if (dim) {
-      canvas.drawRect(rect, Paint()..color = const Color(0x33000000)); // 20%
+      canvas.drawRect(rect, Paint()..color = Colors.black.withValues(alpha: kBackdropDim));
     }
-    if (leftScrim) {
+    if (bottom) {
+      // 70% black at the bottom edge, 50% at 30% of the height, gone at 55% (just below the hero
+      // title).
       canvas.drawRect(
         rect,
         Paint()
           ..shader = ui.Gradient.linear(
-            Offset(0, size.height / 2),
-            Offset(size.width, size.height / 2),
-            const [Color(0xD9000000), Color(0xD9000000), Colors.transparent], // 0.85, 0.85, 0
-            const [0.0, 0.25, 0.6],
+            Offset(0, size.height),
+            Offset.zero,
+            const [Color(0xB3000000), Color(0x80000000), Colors.transparent],
+            const [0.0, 0.3, 0.55],
           ),
       );
     }
-    // Bottom: 70% black at the bottom edge, 50% at 30% of the height, gone at 55% (just below
-    // the hero title), so a logo baked into the lower third of the picture recedes.
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          Offset(0, size.height),
-          Offset.zero,
-          const [Color(0xB3000000), Color(0x80000000), Colors.transparent],
-          const [0.0, 0.3, 0.55],
-        ),
-    );
-    // Top: 45% black at the top edge, gone at 15% of the height.
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          Offset.zero,
-          Offset(0, size.height),
-          const [Color(0x73000000), Colors.transparent],
-          const [0.0, 0.15],
-        ),
-    );
-    // Behind the date and time (right end of the top bar): 40% black, gone 20% of the width away.
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = ui.Gradient.radial(
-          Offset(size.width * 0.86, size.height * 0.05),
-          size.width * 0.2,
-          const [Color(0x66000000), Colors.transparent],
-        ),
-    );
   }
 
   @override
   bool shouldRepaint(covariant CinematicScrimPainter oldDelegate) =>
-      oldDelegate.leftScrim != leftScrim || oldDelegate.dim != dim;
+      oldDelegate.dim != dim || oldDelegate.bottom != bottom;
 }
 

@@ -45,14 +45,18 @@ class _FocusKeyboardListenerState extends State<FocusKeyboardListener> {
         canRequestFocus: false,
         // Using "onKeyEvent", in favor of the deprecated "onKey"
         // seems to break the fix for issue #21 so, keep using the old property
+        // ignore: deprecated_member_use
         onKey: (_, rawKeyEvent) => _handleKey(context, rawKeyEvent),
         child: widget.child,
       );
 
+  // ignore: deprecated_member_use
   KeyEventResult _handleKey(BuildContext context, RawKeyEvent rawKeyEvent) {
     switch (rawKeyEvent.runtimeType) {
+      // ignore: deprecated_member_use
       case RawKeyDownEvent:
         return _keyDownEvent(context, rawKeyEvent.logicalKey);
+      // ignore: deprecated_member_use
       case RawKeyUpEvent:
         return _keyUpEvent(context, rawKeyEvent.logicalKey);
     }

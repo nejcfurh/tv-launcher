@@ -21,30 +21,26 @@ Future<int Function(double x, double y)> _paintOverWhite(WidgetTester tester, Ci
   return (x, y) => bytes.getUint8(((y * size.height).floor().clamp(0, 1079) * 1920 + (x * size.width).floor().clamp(0, 1919)) * 4);
 }
 
+const _dimmed = 255 * (1 - kBackdropDim); // 102
+
 void main() {
-  testWidgets('a Watch Next picture is dimmed to 80% where no scrim reaches', (tester) async {
-    final red = await _paintOverWhite(tester, const CinematicScrimPainter(dim: true));
-    expect(red(0.6, 0.4), inInclusiveRange(200, 206));
-  });
-
-  testWidgets('the wallpaper is not dimmed', (tester) async {
-    final red = await _paintOverWhite(tester, const CinematicScrimPainter(leftScrim: false));
-    expect(red(0.6, 0.4), 255);
-  });
-
-  testWidgets('the lower third, where services bake their logo, is at most 60% bright', (tester) async {
-    final red = await _paintOverWhite(tester, const CinematicScrimPainter(dim: true));
-    // 20% to 40% up from the bottom edge, right of the hero text.
-    for (final y in [0.6, 0.7, 0.8]) {
-      expect(red(0.6, y), lessThanOrEqualTo(153), reason: 'y = $y');
+  testWidgets('the picture is darkened evenly: behind the hero text, the icons, the clock and the middle', (tester) async {
+    final red = await _paintOverWhite(tester, const CinematicScrimPainter(bottom: false));
+    for (final (x, y) in [(0.1, 0.4), (0.05, 0.04), (0.86, 0.06), (0.6, 0.4), (0.6, 0.9)]) {
+      expect(red(x, y), closeTo(_dimmed, 2), reason: '($x, $y)');
     }
-    expect(red(0.6, 0.999), lessThan(70), reason: 'bottom edge');
   });
 
-  testWidgets('the area behind the date and time is darker than the rest of the top edge', (tester) async {
-    final red = await _paintOverWhite(tester, const CinematicScrimPainter(leftScrim: false));
-    final clock = red(0.86, 0.06);
-    final middle = red(0.5, 0.06);
-    expect(middle - clock, greaterThanOrEqualTo(50), reason: 'clock $clock, middle $middle');
+  testWidgets('the bottom gradient darkens the dock area further, and nothing above the hero title', (tester) async {
+    final red = await _paintOverWhite(tester, const CinematicScrimPainter());
+    expect(red(0.6, 0.4), closeTo(_dimmed, 2));
+    expect(red(0.6, 0.8), lessThanOrEqualTo(_dimmed * 0.5));
+    expect(red(0.6, 0.999), lessThan(_dimmed * 0.35));
+  });
+
+  testWidgets('the live bottom layer adds only the gradient', (tester) async {
+    final red = await _paintOverWhite(tester, const CinematicScrimPainter(dim: false));
+    expect(red(0.6, 0.4), 255);
+    expect(red(0.6, 0.999), lessThan(80));
   });
 }

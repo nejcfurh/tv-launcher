@@ -106,6 +106,7 @@ class FLauncherDatabase extends _$FLauncherDatabase
         },
         onUpgrade: (migrator, from, to) async {
           if (from <= 1 && to >= 2) {
+            // ignore: experimental_member_use
             await migrator.alterTable(TableMigration(apps, newColumns: [apps.hidden]));
           }
           if (from <= 2 && from != 1 && to >= 3) {
