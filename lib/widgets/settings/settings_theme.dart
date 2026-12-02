@@ -24,7 +24,7 @@ abstract final class SettingsStyle {
   static const double iconSize = 20;
 
   static const double panelWidth = 380;
-  static const Color panelFill = Color(0xF00C0C0E);
+  static const Color panelFill = Color(0xFF0C0C0E);
 
   /// The panel edge and the focus bar lean like the dock tiles.
   static const double slantDegrees = kBandSlantDegrees;
@@ -175,7 +175,7 @@ class SettingsSectionDivider extends StatelessWidget {
 
   const SettingsSectionDivider({
     super.key,
-    this.margin = const EdgeInsets.fromLTRB(16, 10, 40, 10),
+    this.margin = const EdgeInsets.fromLTRB(8, 10, 8, 10),
   });
 
   @override

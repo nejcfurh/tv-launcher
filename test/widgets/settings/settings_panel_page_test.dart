@@ -24,6 +24,7 @@ import 'package:flauncher/widgets/settings/general_settings_page.dart';
 import 'package:flauncher/widgets/settings/interface_settings_page.dart';
 import 'package:flauncher/widgets/settings/flauncher_about_dialog.dart';
 import 'package:flauncher/widgets/settings/settings_panel_page.dart';
+import 'package:flauncher/widgets/settings/settings_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
@@ -113,6 +114,23 @@ void main() {
           w is Image && w.image is AssetImage && (w.image as AssetImage).assetName == 'assets/nejcfurh_logo.png'),
       findsOneWidget,
     );
+  });
+
+  testWidgets("the section divider spans the same width as the rule under the title", (tester) async {
+    final settingsService = MockSettingsService();
+    final appsService = MockAppsService();
+    when(appsService.categories).thenReturn([]);
+    when(appsService.applications).thenReturn([]);
+    when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
+
+    await _pumpWidgetWithProviders(tester, settingsService, appsService);
+
+    final rules = find.byType(SettingsHairline);
+    expect(rules, findsNWidgets(2));
+    final titleRule = tester.getRect(rules.at(0));
+    final sectionRule = tester.getRect(rules.at(1));
+    expect(sectionRule.left, titleRule.left);
+    expect(sectionRule.right, titleRule.right);
   });
 
   testWidgets("'About' opens about dialog", (tester) async {
