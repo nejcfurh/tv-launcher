@@ -22,6 +22,8 @@ import 'package:flauncher/l10n/app_localizations.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/settings/app_details_page.dart';
 import 'package:flauncher/widgets/settings/applications_panel_page.dart';
+import 'package:flauncher/widgets/settings/settings_theme.dart';
+import 'package:flauncher/widgets/side_panel_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
@@ -69,6 +71,42 @@ void main() {
 
     expect(find.text("All Apps"), findsOneWidget);
     expect(find.text("FLauncher"), findsOneWidget);
+  });
+
+  testWidgets("the focused app's name turns black on the white bar; the others stay white", (tester) async {
+    final appsService = MockAppsService();
+    when(appsService.applications).thenReturn([
+      fakeApp(packageName: "a.alpha", name: "Alpha", hidden: false),
+      fakeApp(packageName: "b.beta", name: "Beta", hidden: false),
+    ]);
+    when(appsService.categories).thenReturn([]);
+    when(appsService.getAppIcon(any)).thenAnswer((_) async => _fakePng);
+
+    await _pumpWidgetWithProviders(tester, appsService, inSidePanel: true);
+    Focus.of(tester.element(find.text("Alpha"))).requestFocus();
+    await tester.pumpAndSettle();
+
+    expect(_textColor(tester, "Alpha"), SettingsStyle.focusedForeground);
+    expect(_textColor(tester, "Beta"), SettingsStyle.foreground);
+  });
+
+  testWidgets("the focused tab's icon is black on the bar; the open tab stays white when focus leaves", (tester) async {
+    final appsService = MockAppsService();
+    when(appsService.applications).thenReturn([fakeApp(packageName: "a.alpha", name: "Alpha", hidden: false)]);
+    when(appsService.categories).thenReturn([]);
+    when(appsService.getAppIcon(any)).thenAnswer((_) async => _fakePng);
+
+    await _pumpWidgetWithProviders(tester, appsService);
+    Color? iconColor(IconData icon) => tester.widget<Icon>(find.byIcon(icon)).color;
+
+    Focus.of(tester.element(find.byIcon(Icons.apps))).requestFocus();
+    await tester.pumpAndSettle();
+    expect(iconColor(Icons.apps), SettingsStyle.focusedForeground);
+    expect(iconColor(Icons.star), SettingsStyle.foreground.withValues(alpha: 0.5));
+
+    Focus.of(tester.element(find.text("Alpha"))).requestFocus();
+    await tester.pumpAndSettle();
+    expect(iconColor(Icons.apps), SettingsStyle.foreground);
   });
 
   testWidgets("Hidden Applications tab displays hidden apps", (tester) async {
@@ -205,7 +243,13 @@ class TestAppsService extends ChangeNotifier implements AppsService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Future<void> _pumpWidgetWithProviders(WidgetTester tester, AppsService appsService) async {
+Color? _textColor(WidgetTester tester, String text) {
+  final span = tester.widget<RichText>(find.descendant(of: find.text(text), matching: find.byType(RichText))).text
+      as TextSpan;
+  return span.style?.color ?? (span.children?.first as TextSpan?)?.style?.color;
+}
+
+Future<void> _pumpWidgetWithProviders(WidgetTester tester, AppsService appsService, {bool inSidePanel = false}) async {
   await tester.pumpWidget(
     MultiProvider(
       providers: [
@@ -217,7 +261,11 @@ Future<void> _pumpWidgetWithProviders(WidgetTester tester, AppsService appsServi
         routes: {
           AppDetailsPage.routeName: (_) => const Scaffold(body: Text("Details", key: Key("AppDetailsPage"))),
         },
-        home: const Scaffold(body: ApplicationsPanelPage()),
+        home: Scaffold(
+          body: inSidePanel
+              ? const SidePanelDialog(width: 380, child: ApplicationsPanelPage())
+              : const ApplicationsPanelPage(),
+        ),
       ),
     ),
   );
