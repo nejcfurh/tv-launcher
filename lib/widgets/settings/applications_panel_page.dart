@@ -484,7 +484,7 @@ class _AppListItemState extends State<_AppListItem> {
               widget.application.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white),
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
             onPressed: _openAppDetails,
           );
