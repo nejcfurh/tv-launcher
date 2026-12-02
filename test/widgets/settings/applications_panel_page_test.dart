@@ -90,6 +90,25 @@ void main() {
     expect(_textColor(tester, "Beta"), SettingsStyle.foreground);
   });
 
+  testWidgets("the focused tab's icon is black on the bar; the open tab stays white when focus leaves", (tester) async {
+    final appsService = MockAppsService();
+    when(appsService.applications).thenReturn([fakeApp(packageName: "a.alpha", name: "Alpha", hidden: false)]);
+    when(appsService.categories).thenReturn([]);
+    when(appsService.getAppIcon(any)).thenAnswer((_) async => _fakePng);
+
+    await _pumpWidgetWithProviders(tester, appsService);
+    Color? iconColor(IconData icon) => tester.widget<Icon>(find.byIcon(icon)).color;
+
+    Focus.of(tester.element(find.byIcon(Icons.apps))).requestFocus();
+    await tester.pumpAndSettle();
+    expect(iconColor(Icons.apps), SettingsStyle.focusedForeground);
+    expect(iconColor(Icons.star), SettingsStyle.foreground.withValues(alpha: 0.5));
+
+    Focus.of(tester.element(find.text("Alpha"))).requestFocus();
+    await tester.pumpAndSettle();
+    expect(iconColor(Icons.apps), SettingsStyle.foreground);
+  });
+
   testWidgets("Hidden Applications tab displays hidden apps", (tester) async {
     final appsService = MockAppsService();
     final app = fakeApp(

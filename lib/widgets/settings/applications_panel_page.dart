@@ -78,15 +78,9 @@ class _ApplicationsPanelPageState extends State<ApplicationsPanelPage> {
       children: [
         SettingsPageHeader(title: _title),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 2),
-          child: Container(
-            height: 48,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2),
+          child: SizedBox(
+            height: 44,
             child: Row(
               children: _tabs.map((tab) => _buildTabButton(tab.index, tab.icon, tab.getTitle(localizations))).toList(),
             ),
@@ -178,8 +172,13 @@ class _ApplicationsPanelPageState extends State<ApplicationsPanelPage> {
     );
   }
 
+  /// Tabs use the rows' slanted bar: solid white with a black icon when focused, a faint bar
+  /// behind the open tab while focus is in the list, nothing behind the others.
   Widget navButton(bool selected, bool focused, int index, String title, IconData icon) {
-    final accentColor = Theme.of(context).colorScheme.primary;
+    final barOpacity = focused ? 1.0 : (selected ? 0.14 : 0.0);
+    final iconColor = focused
+        ? SettingsStyle.focusedForeground
+        : (selected ? SettingsStyle.foreground : SettingsStyle.foreground.withValues(alpha: 0.5));
 
     return Semantics(
       label: title,
@@ -188,27 +187,16 @@ class _ApplicationsPanelPageState extends State<ApplicationsPanelPage> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => _selectTab(index, title),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: AnimatedContainer(
-            duration: SettingsStyle.focusDurationFor(context),
-            curve: Curves.easeOutCubic,
-            decoration: BoxDecoration(
-              color: selected
-                  ? accentColor.withValues(alpha: 0.26)
-                  : (focused ? Colors.white.withValues(alpha: 0.12) : Colors.transparent),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: focused ? Colors.white.withValues(alpha: 0.28) : Colors.transparent,
-              ),
-            ),
-            child: Center(
-              child: Icon(
-                icon,
-                size: 20,
-                color: (selected || focused) ? Colors.white : Colors.white.withValues(alpha: 0.5),
-              ),
-            ),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: barOpacity),
+          duration: SettingsStyle.focusDurationFor(context),
+          curve: Curves.easeOutCubic,
+          builder: (context, opacity, child) => CustomPaint(
+            painter: SettingsFocusBarPainter(progress: AlwaysStoppedAnimation(opacity)),
+            child: child,
+          ),
+          child: Center(
+            child: Icon(icon, size: SettingsStyle.iconSize, color: iconColor),
           ),
         ),
       ),
