@@ -8,9 +8,13 @@ The goal is a quiet home screen: one band of the apps you actually use, a full-s
 "Watch Next" banner above it, and nothing else. No ads, no recommendations rows, no
 store tiles.
 
-![TV Launcher home screen: settings, Play Store, browser and VLC shortcuts at the top left, a large clock with the date at the top right, a full-screen Watch Next banner for an episode on Disney+, and the app band at the bottom with the first app selected](docs/images/tv-launcher-home.jpg)
+![TV Launcher home screen: settings, Play Store, browser and VLC shortcuts at the top left, a large clock with the date at the top right, a full-screen Watch Next banner for an episode on Netflix over an evenly darkened picture, and the app band at the bottom](docs/images/tv-launcher-home.jpg)
 
-<sub>Home screen with the Watch Next banner showing an episode from Disney+.</sub>
+<sub>Home screen with the Watch Next banner showing an episode from Netflix.</sub>
+
+![The settings panel open on the left: a near-black panel with a slanted right edge, the Applications row selected with a white slanted bar, and the "Created by" logo at the bottom; Home stays visible and dimmed on the right](docs/images/tv-launcher-settings.jpg)
+
+<sub>The settings panel.</sub>
 
 > TV Launcher is a fork. Almost everything that makes it work — the Watch Next
 > integration, the dock, wallpapers, settings and the overall architecture — comes from
@@ -41,8 +45,12 @@ store tiles.
 - **Large two-line clock** in the top bar: the time in large, thin figures, with the
   date under it, e.g. `Friday, 20/11/2026`. The Wi-Fi glyph is off by default
   (Settings → Status bar turns it on).
+- **Evenly darkened picture.** The banner picture or wallpaper is darkened by 60% across
+  the whole screen, with no extra shading behind the text, the clock or the icons. Only
+  the band keeps a gradient under it. Pictures are loaded at 720p to save memory.
 - **Idle dim.** After 3 minutes without a key press, the top bar, the banner text and the
-  band fade out and the picture darkens. The next key press only wakes the screen.
+  band fade out, and the picture stays at the same 60% darkening. The next key press
+  only wakes the screen.
 
 ### Tiles
 
@@ -68,6 +76,8 @@ store tiles.
 ### Other
 
 - New app ID `local.tvlauncher`, so it installs next to Arc Launcher.
+- **Settings panel restyled to match Home**: a near-black panel with a slanted edge, and a
+  white bar, slanted like the band's tiles, on the selected row.
 - "Created by" footer in the settings menu.
 
 ## Building
@@ -223,7 +233,7 @@ TV Launcher stands on a chain of open-source launchers:
 The HBO, YouTube and Apple TV logo shapes come from [Simple Icons](https://simpleicons.org)
 (CC0). The VLC cone in the top bar is based on Simple Icons' VLC shape.
 
-The picture in the screenshot is a still from *New Girl*, supplied by the Disney+ app
+The picture in the screenshots is a still from *Brooklyn Nine-Nine*, supplied by the Netflix app
 through Watch Next. It belongs to its rights holders.
 
 TV Launcher changes by [Nejc Furh](https://nejcfurh.dev).
